@@ -1,64 +1,76 @@
-Example plain HTML site using GitLab Pages.
+# 🛡️ Wazuh Homelab
 
-Learn more about GitLab Pages at https://pages.gitlab.io and the official
-documentation https://docs.gitlab.com/ce/user/project/pages/.
+Déploiement local d'une plateforme SIEM/XDR open source Wazuh pour la détection
+d'intrusions, la surveillance des endpoints et l'analyse des menaces.
 
----
+## 🎯 Objectifs
 
-<!-- START doctoc generated TOC please keep comment here to allow auto update -->
-<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
-**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+- Déployer une stack Wazuh complète en environnement local via Docker
+- Surveiller un endpoint Linux en temps réel
+- Détecter des attaques réelles (bruteforce SSH, File Integrity Monitoring)
+- Documenter une investigation de bout en bout
 
-- [GitLab CI](#gitlab-ci)
-- [GitLab User or Group Pages](#gitlab-user-or-group-pages)
-- [Did you fork this project?](#did-you-fork-this-project)
-- [Troubleshooting](#troubleshooting)
+## 🏗️ Architecture
 
-<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+| Composant | Rôle | Port |
+|---|---|---|
+| Wazuh Manager | Collecte et analyse des logs | 1514, 1515, 55000 |
+| Wazuh Indexer | Stockage des alertes (OpenSearch) | 9200 |
+| Wazuh Dashboard | Interface web de visualisation | 443 |
+| Wazuh Agent | Surveillance de la machine locale | - |
 
-## GitLab CI
+## 🚀 Installation
 
-This project's static Pages are built by [GitLab CI][ci], following the steps
-defined in [`.gitlab-ci.yml`](.gitlab-ci.yml):
+Voir le guide complet → [docs/installation.md](docs/installation.md)
+```bash
+# Cloner le dépôt
+git clone git@gitlab.com:anaxis-group/wazuh.git
+cd wazuh
 
+# Générer les certificats
+cd wazuh-docker/single-node
+docker compose -f generate-indexer-certs.yml run --rm generator
+
+# Lancer la stack
+docker compose up -d
 ```
-image: busybox
 
-pages:
-  stage: deploy
-  script:
-  - echo 'Nothing to do...'
-  artifacts:
-    paths:
-    - public
-    expire_in: 1 day
-  rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-```
+## 🔍 Cas d'usage documentés
 
-The above example expects to put all your HTML files in the `public/` directory.
+### 1. Détection bruteforce SSH
 
-## GitLab User or Group Pages
+Simulation d'une attaque bruteforce avec Hydra sur le port SSH local.
+Wazuh a détecté **80 tentatives d'authentification** en moins d'une minute
+et les a corrélées avec les techniques MITRE ATT&CK :
 
-To use this project as your user/group website, you will need one additional
-step: just rename your project to `namespace.gitlab.io`, where `namespace` is
-your `username` or `groupname`. This can be done by navigating to your
-project's **Settings**.
+- T1110 — Brute Force
+- T1110.001 — Password Guessing
 
-Read more about [user/group Pages][userpages] and [project Pages][projpages].
+![Détection bruteforce SSH](docs/screenshots/bruteforce-detection.png)
 
-## Did you fork this project?
+## 🛠️ Stack technique
 
-If you forked this project for your own use, please go to your project's
-**Settings** and remove the forking relationship, which won't be necessary
-unless you want to contribute back to the upstream project.
+- **Wazuh** 4.10.1
+- **Docker** & Docker Compose
+- **OpenSearch** (Wazuh Indexer)
+- **Ubuntu** 22.04
 
-## Troubleshooting
+## 📁 Structure du projet
 
-1. CSS is missing! That means that you have wrongly set up the CSS URL in your
-   HTML files. Have a look at the [index.html] for an example.
+wazuh/
+├── docs/
+│   ├── installation.md      # Guide d'installation complet
+│   ├── architecture.md      # Schéma de l'infrastructure
+│   └── screenshots/         # Captures des détections
+├── docker/                  # Configuration Docker custom
+├── config/                  # Configuration de l'agent
+├── rules/                   # Règles de détection custom
+├── scripts/                 # Scripts d'automatisation
+└── .gitlab-ci.yml           # Pipeline CI/CD
 
-[ci]: https://about.gitlab.com/gitlab-ci/
-[index.html]: https://gitlab.com/pages/plain-html/blob/master/public/index.html
-[userpages]: https://docs.gitlab.com/ce/user/project/pages/introduction.html#user-or-group-pages
-[projpages]: https://docs.gitlab.com/ce/user/project/pages/introduction.html#project-pages
+## 📌 Pistes d'amélioration
+
+- [ ] Règles de détection custom
+- [ ] Intégration alertes Slack/email
+- [ ] Ajout d'une VM cible supplémentaire
+- [ ] Tableau de bord personnalisé
