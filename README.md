@@ -19,6 +19,34 @@ d'intrusions, la surveillance des endpoints et l'analyse des menaces.
 | Wazuh Dashboard | Interface web de visualisation | 443 |
 | Wazuh Agent | Surveillance de la machine locale | - |
 
+## 🗺️ Schéma d'architecture
+```mermaid
+graph TD
+    A[🖥️ Machine locale<br/>Agent-Wazuh] -->|Logs & Events<br/>Port 1514| B[🛡️ Wazuh Manager<br/>Port 1514/1515]
+    B -->|Indexation<br/>Port 9200| C[🔍 Wazuh Indexer<br/>OpenSearch]
+    C -->|Visualisation<br/>Port 443| D[📊 Wazuh Dashboard<br/>https://localhost]
+    B -->|Alertes critiques| E[🤖 Script Python<br/>discord_alert.py]
+    E -->|Webhook| F[💬 Discord<br/>#alertes-wazuh]
+
+    subgraph Docker [🐳 Docker - Single Node]
+        B
+        C
+        D
+    end
+
+    subgraph Attaques simulées
+        G[🔓 Hydra<br/>Bruteforce SSH] -->|Port 22| A
+        H[🔍 Nmap<br/>Scan de ports] -->|Réseau| A
+        I[⚡ Sudo<br/>Escalade privilèges] -->|Local| A
+    end
+
+    subgraph GitLab CI/CD
+        J[📋 validate-rules<br/>Validation XML]
+        K[📁 validate-structure<br/>Structure projet]
+        L[📝 validate-docs<br/>Qualité docs]
+    end
+```
+
 ## 🚀 Installation
 
 Voir le guide complet → [docs/installation.md](docs/installation.md)
@@ -126,3 +154,4 @@ Ports détectés ouverts : 22 (SSH), 80 (HTTP), 443 (HTTPS), 9200 (OpenSearch).
 sudo nmap -sS 127.0.0.1
 sudo nmap -A -O 127.0.0.1
 ```
+
