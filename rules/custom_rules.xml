@@ -47,6 +47,7 @@
   </rule>
 
 </group>
+
 <group name="custom_recon,">
 
   <!-- Règle 5 : Détection scan de ports -->
@@ -70,10 +71,9 @@
   </rule>
 
   <!-- Règle 7 : Tentative escalade de privilèges sudo -->
-  <rule id="100202" level="10">
-    <if_sid>5401</if_sid>
-    <match>incorrect password attempts</match>
-    <description>Tentative d'escalade de privilèges via sudo échouée</description>
+  <rule id="100202" level="10" frequency="3" timeframe="60">
+    <if_matched_sid>5401</if_matched_sid>
+    <description>Tentative d'escalade de privilèges via sudo - multiple échecs</description>
     <mitre>
       <id>T1548.003</id>
     </mitre>
