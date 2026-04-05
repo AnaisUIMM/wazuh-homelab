@@ -47,3 +47,37 @@
   </rule>
 
 </group>
+<group name="custom_recon,">
+
+  <!-- Règle 5 : Détection scan de ports -->
+  <rule id="100200" level="8">
+    <if_sid>40111</if_sid>
+    <description>Scan de ports détecté depuis une source unique</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,network_scan,</group>
+  </rule>
+
+  <!-- Règle 6 : Scan de ports intensif -->
+  <rule id="100201" level="12" frequency="10" timeframe="60">
+    <if_matched_sid>100200</if_matched_sid>
+    <description>Scan de ports intensif détecté - probable nmap</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>recon,network_scan,</group>
+  </rule>
+
+  <!-- Règle 7 : Tentative escalade de privilèges sudo -->
+  <rule id="100202" level="10">
+    <if_sid>5402</if_sid>
+    <match>incorrect password attempts</match>
+    <description>Tentative d'escalade de privilèges via sudo échouée</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>privilege_escalation,sudo,</group>
+  </rule>
+
+</group>
