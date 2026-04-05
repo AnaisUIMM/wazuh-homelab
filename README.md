@@ -106,3 +106,23 @@ python3 scripts/discord_alert.py test
 ```
 
 ![Alerte Discord](docs/screenshots/discord-alert.png)
+
+### 3. Simulation d'attaques avancées
+
+#### Escalade de privilèges (sudo)
+Simulation de tentatives d'escalade de privilèges via sudo avec un mauvais mot de passe.
+Wazuh a détecté **3 tentatives** via notre règle custom 100202.
+
+- MITRE ATT&CK : T1548.003 — Sudo and Sudo Caching
+
+![Escalade de privilèges](docs/screenshots/tentative_escalade_privileges.png)
+
+#### Scan de ports (nmap)
+Simulation d'une reconnaissance réseau avec nmap en mode furtif SYN.
+Ports détectés ouverts : 22 (SSH), 80 (HTTP), 443 (HTTPS), 9200 (OpenSearch).
+
+**Commandes utilisées :**
+```bash
+sudo nmap -sS 127.0.0.1
+sudo nmap -A -O 127.0.0.1
+```
