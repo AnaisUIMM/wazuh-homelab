@@ -89,3 +89,20 @@ Wazuh détecte toute modification non autorisée sur les fichiers sensibles.
 **Test réalisé :** modification de `/etc/hosts` → alerte générée en moins de 30 secondes.
 
 ![FIM Detection](docs/screenshots/fim-detection.png)
+
+### 3. Alertes Discord en temps réel
+
+Intégration Wazuh → Discord via webhook pour recevoir les alertes critiques instantanément.
+
+**Fonctionnalités :**
+- Alertes colorées selon la sévérité (🟢 Low / 🟡 Medium / 🟠 High / 🔴 Critical)
+- Informations détaillées : Agent, Rule ID, IP Source, Timestamp
+- Compatible avec toutes les règles Wazuh (natives et custom)
+
+**Lancement :**
+```bash
+export DISCORD_WEBHOOK="ton_webhook_url"
+python3 scripts/discord_alert.py test
+```
+
+![Alerte Discord](docs/screenshots/discord-alert.png)
