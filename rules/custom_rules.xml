@@ -38,8 +38,8 @@
   <!-- Règle 4 : Tentative de connexion root via SSH -->
   <rule id="100103" level="12">
     <if_sid>5760</if_sid>
-    <match>invalid user root</match>
-    <description>Tentative de connexion SSH en tant que root</description>
+    <match>authentication attempts exceeded for root</match>
+    <description>Tentative de bruteforce SSH sur le compte root</description>
     <mitre>
       <id>T1078</id>
     </mitre>
