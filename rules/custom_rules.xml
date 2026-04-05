@@ -1,6 +1,6 @@
 <!-- Règles custom Wazuh - Anaxis Group -->
 
-<group name="custom_ssh,">
+<group name="custom_ssh,custom_recon,">
 
   <!-- Règle 1 : Détection bruteforce SSH (seuil bas - 5 tentatives) -->
   <rule id="100100" level="10" frequency="5" timeframe="60">
@@ -45,10 +45,6 @@
     </mitre>
     <group>authentication_failures,privilege_escalation,</group>
   </rule>
-
-</group>
-
-<group name="custom_recon,">
 
   <!-- Règle 5 : Détection scan de ports -->
   <rule id="100200" level="8">
