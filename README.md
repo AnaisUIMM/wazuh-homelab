@@ -74,3 +74,18 @@ wazuh/
 - [ ] Intégration alertes Slack/email
 - [ ] Ajout d'une VM cible supplémentaire
 - [ ] Tableau de bord personnalisé
+
+### 2. File Integrity Monitoring (FIM)
+
+Surveillance en temps réel des fichiers critiques du système.
+Wazuh détecte toute modification non autorisée sur les fichiers sensibles.
+
+**Fichiers surveillés :**
+- `/etc/passwd`, `/etc/shadow`, `/etc/group`
+- `/etc/sudoers`, `/etc/hosts`
+- `/etc/ssh/sshd_config`
+- `/etc/cron.d`, `/bin`, `/usr/bin`
+
+**Test réalisé :** modification de `/etc/hosts` → alerte générée en moins de 30 secondes.
+
+![FIM Detection](docs/screenshots/fim-detection.png)
