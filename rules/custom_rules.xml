@@ -1,0 +1,49 @@
+<!-- Règles custom Wazuh - Anaxis Group -->
+
+<group name="custom_ssh,">
+
+  <!-- Règle 1 : Détection bruteforce SSH (seuil bas - 5 tentatives) -->
+  <rule id="100100" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <description>Bruteforce SSH détecté - 5 tentatives en 60 secondes</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,bruteforce,</group>
+  </rule>
+
+  <!-- Règle 2 : Bruteforce SSH critique (seuil haut - 20 tentatives) -->
+  <rule id="100101" level="14" frequency="20" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <description>Bruteforce SSH critique - 20 tentatives en 60 secondes</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failures,bruteforce,critical,</group>
+  </rule>
+
+  <!-- Règle 3 : Connexion SSH réussie après échecs -->
+  <rule id="100102" level="12">
+    <if_matched_sid>5760</if_matched_sid>
+    <if_sid>5715</if_sid>
+    <description>Connexion SSH réussie après tentatives échouées - suspect</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_success,bruteforce,</group>
+  </rule>
+
+  <!-- Règle 4 : Tentative de connexion root via SSH -->
+  <rule id="100103" level="12">
+    <if_sid>5760</if_sid>
+    <match>invalid user root</match>
+    <description>Tentative de connexion SSH en tant que root</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>authentication_failures,privilege_escalation,</group>
+  </rule>
+
+</group>
