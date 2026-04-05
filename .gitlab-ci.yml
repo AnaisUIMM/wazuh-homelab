@@ -1,11 +1,74 @@
 stages:
   - validate
+  - quality
 
+variables:
+  RULES_DIR: "rules"
+  SCRIPTS_DIR: "scripts"
+
+# Job 1 : Validation syntaxe XML des règles custom
+validate-rules:
+  stage: validate
+  image: python:3.11-alpine
+  script:
+    - echo "=== Validation des règles Wazuh custom ==="
+    - python3 $SCRIPTS_DIR/validate_rules.py $RULES_DIR/custom_rules.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Job 2 : Vérification de la structure du projet
 validate-structure:
   stage: validate
   image: alpine:latest
   script:
-    - echo "Structure du projet OK"
-    - ls -la
+    - echo "=== Vérification de la structure du projet ==="
+    - |
+      for dir in docs docker config rules scripts; do
+        if [ -d "$dir" ]; then
+          echo "✅ Dossier $dir présent"
+        else
+          echo "❌ Dossier $dir manquant"
+          exit 1
+        fi
+      done
+    - |
+      for file in README.md .gitlab-ci.yml config/ossec.conf rules/custom_rules.xml; do
+        if [ -f "$file" ]; then
+          echo "✅ Fichier $file présent"
+        else
+          echo "❌ Fichier $file manquant"
+          exit 1
+        fi
+      done
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# Job 3 : Vérification de la qualité de la documentation
+validate-docs:
+  stage: quality
+  image: alpine:latest
+  script:
+    - echo "=== Vérification de la documentation ==="
+    - |
+      if [ $(wc -l < README.md) -gt 20 ]; then
+        echo "✅ README.md suffisamment documenté ($(wc -l < README.md) lignes)"
+      else
+        echo "❌ README.md trop court"
+        exit 1
+      fi
+    - |
+      if [ $(wc -l < docs/installation.md) -gt 10 ]; then
+        echo "✅ installation.md suffisamment documenté"
+      else
+        echo "❌ installation.md trop court"
+        exit 1
+      fi
+    - echo "✅ Documentation validée"
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
