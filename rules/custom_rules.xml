@@ -71,7 +71,7 @@
 
   <!-- Règle 7 : Tentative escalade de privilèges sudo -->
   <rule id="100202" level="10">
-    <if_sid>5402</if_sid>
+    <if_sid>5401</if_sid>
     <match>incorrect password attempts</match>
     <description>Tentative d'escalade de privilèges via sudo échouée</description>
     <mitre>
