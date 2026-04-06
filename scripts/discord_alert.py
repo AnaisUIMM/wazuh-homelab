@@ -13,10 +13,6 @@ from datetime import datetime
 
 WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK", "")
 
-if not WEBHOOK_URL:
-    print("❌ Variable DISCORD_WEBHOOK non définie")
-    sys.exit(1)
-
 LEVEL_COLORS = {
     "low":      3066993,
     "medium":   16776960,
