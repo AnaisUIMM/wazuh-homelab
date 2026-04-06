@@ -150,6 +150,40 @@ wazuh/
 ├── scripts/                 # Scripts d'automatisation
 └── .gitlab-ci.yml           # Pipeline CI/CD
 
+## 📊 Bilan du projet
+
+### Compétences démontrées
+
+| Domaine | Compétences |
+|---|---|
+| **Cybersécurité** | SIEM, XDR, détection d'intrusions, MITRE ATT&CK |
+| **Linux** | Administration système, gestion des services, logs |
+| **Docker** | Déploiement de stack multi-conteneurs, volumes, réseaux |
+| **Scripting** | Python, Bash, automatisation |
+| **DevOps** | CI/CD GitLab, validation automatique, versioning |
+| **Réseau** | SSH, ports, scan nmap, protocoles |
+
+### Attaques simulées et détectées
+
+| Attaque | Outil | Règle custom | MITRE ATT&CK |
+|---|---|---|---|
+| Bruteforce SSH | Hydra | 100100, 100101 | T1110, T1110.001 |
+| Bruteforce SSH root | Hydra | 100103 | T1078 |
+| Escalade de privilèges | sudo | 100202 | T1548.003 |
+| Scan de ports | Nmap | 100200, 100201 | T1046 |
+| Modification fichiers | Manuel | Native (550) | T1565 |
+
+### Métriques du projet
+
+| Métrique | Valeur |
+|---|---|
+| Commits GitLab | 20+ |
+| Règles custom créées | 7 |
+| Pipeline CI/CD | 3 jobs |
+| Services Wazuh déployés | 3 (Manager, Indexer, Dashboard) |
+| Version stable | v1.0.0 |
+| Alertes générées | 9 000+ |
+
 ## 📌 Pistes d'amélioration
 
 - [ ] Ajout d'une VM cible supplémentaire
