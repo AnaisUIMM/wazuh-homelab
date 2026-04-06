@@ -76,6 +76,60 @@ et les a corrélées avec les techniques MITRE ATT&CK :
 
 ![Détection bruteforce SSH](docs/screenshots/bruteforce-detection.png)
 
+### 2. File Integrity Monitoring (FIM)
+
+Surveillance en temps réel des fichiers critiques du système.
+Wazuh détecte toute modification non autorisée sur les fichiers sensibles.
+
+**Fichiers surveillés :**
+- `/etc/passwd`, `/etc/shadow`, `/etc/group`
+- `/etc/sudoers`, `/etc/hosts`
+- `/etc/ssh/sshd_config`
+- `/etc/cron.d`, `/bin`, `/usr/bin`
+
+**Test réalisé :** modification de `/etc/hosts` → alerte générée en moins de 30 secondes.
+
+![FIM Detection](docs/screenshots/fim-detection.png)
+
+### 3. Alertes Discord en temps réel
+
+Intégration Wazuh → Discord via script de monitoring qui surveille le fichier
+`alerts.json` en temps réel et envoie les alertes automatiquement.
+
+**Fonctionnalités :**
+- Alertes colorées selon la sévérité (🟢 Low / 🟡 Medium / 🟠 High / 🔴 Critical)
+- Informations détaillées : Agent, Rule ID, Sévérité, Timestamp
+- Seuil configurable (MIN_LEVEL)
+- Fonctionne avec toutes les règles Wazuh
+
+**Lancement :**
+```bash
+export DISCORD_WEBHOOK="ton_webhook_url"
+docker exec -e DISCORD_WEBHOOK="$DISCORD_WEBHOOK" \
+  single-node-wazuh.manager-1 \
+  python3 /tmp/wazuh_discord_monitor.py
+```
+
+![Alerte Discord temps réel](docs/screenshots/discord-realtime-alert.png)
+
+### 4. Simulation d'attaques avancées
+
+#### Escalade de privilèges (sudo)
+Simulation de tentatives d'escalade de privilèges via sudo avec un mauvais mot de passe.
+Wazuh a détecté **3 tentatives** via notre règle custom 100202.
+
+- MITRE ATT&CK : T1548.003 — Sudo and Sudo Caching
+
+![Escalade de privilèges](docs/screenshots/tentative_escalade_privileges.png)
+
+#### Scan de ports (nmap)
+Simulation d'une reconnaissance réseau avec nmap en mode furtif SYN.
+Ports détectés ouverts : 22 (SSH), 80 (HTTP), 443 (HTTPS), 9200 (OpenSearch).
+```bash
+sudo nmap -sS 127.0.0.1
+sudo nmap -A -O 127.0.0.1
+```
+
 ## 🛠️ Stack technique
 
 - **Wazuh** 4.10.1
@@ -98,60 +152,7 @@ wazuh/
 
 ## 📌 Pistes d'amélioration
 
-- [ ] Règles de détection custom
-- [ ] Intégration alertes Slack/email
 - [ ] Ajout d'une VM cible supplémentaire
 - [ ] Tableau de bord personnalisé
-
-### 2. File Integrity Monitoring (FIM)
-
-Surveillance en temps réel des fichiers critiques du système.
-Wazuh détecte toute modification non autorisée sur les fichiers sensibles.
-
-**Fichiers surveillés :**
-- `/etc/passwd`, `/etc/shadow`, `/etc/group`
-- `/etc/sudoers`, `/etc/hosts`
-- `/etc/ssh/sshd_config`
-- `/etc/cron.d`, `/bin`, `/usr/bin`
-
-**Test réalisé :** modification de `/etc/hosts` → alerte générée en moins de 30 secondes.
-
-![FIM Detection](docs/screenshots/fim-detection.png)
-
-### 3. Alertes Discord en temps réel
-
-Intégration Wazuh → Discord via webhook pour recevoir les alertes critiques instantanément.
-
-**Fonctionnalités :**
-- Alertes colorées selon la sévérité (🟢 Low / 🟡 Medium / 🟠 High / 🔴 Critical)
-- Informations détaillées : Agent, Rule ID, IP Source, Timestamp
-- Compatible avec toutes les règles Wazuh (natives et custom)
-
-**Lancement :**
-```bash
-export DISCORD_WEBHOOK="ton_webhook_url"
-python3 scripts/discord_alert.py test
-```
-
-![Alerte Discord](docs/screenshots/discord-alert.png)
-
-### 3. Simulation d'attaques avancées
-
-#### Escalade de privilèges (sudo)
-Simulation de tentatives d'escalade de privilèges via sudo avec un mauvais mot de passe.
-Wazuh a détecté **3 tentatives** via notre règle custom 100202.
-
-- MITRE ATT&CK : T1548.003 — Sudo and Sudo Caching
-
-![Escalade de privilèges](docs/screenshots/tentative_escalade_privileges.png)
-
-#### Scan de ports (nmap)
-Simulation d'une reconnaissance réseau avec nmap en mode furtif SYN.
-Ports détectés ouverts : 22 (SSH), 80 (HTTP), 443 (HTTPS), 9200 (OpenSearch).
-
-**Commandes utilisées :**
-```bash
-sudo nmap -sS 127.0.0.1
-sudo nmap -A -O 127.0.0.1
-```
-
+- [ ] Intégration alertes email
+- [ ] Investigation complète d'une alerte documentée
